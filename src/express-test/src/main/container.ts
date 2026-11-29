@@ -18,10 +18,13 @@ import { PgWalletRepository } from "../infrastructure/persistence/postgres/PgWal
 import { PgTrainingSessionRepository } from "../infrastructure/persistence/postgres/PgTrainingSessionRepository.js";
 import { PgTrainingRewardRepository } from "../infrastructure/persistence/postgres/PgTrainingRewardRepository.js";
 import { PgRewardedTrainingSessionRepository } from "../infrastructure/persistence/postgres/PgRewardedTrainingSessionRepository.js";
+import { PgSubmoduleLibraryRepository } from "../infrastructure/persistence/postgres/PgSubmoduleLibraryRepository.js";
+import { PgModuleComposerRepository } from "../infrastructure/persistence/postgres/PgModuleComposerRepository.js";
 import { MinioObjectStorage } from "../infrastructure/storage/minio/MinioObjectStorage.js";
 import { pool } from "../infrastructure/persistence/postgres/pgPool.js";
 import { TrainingContentService } from "../application/training/TrainingContentService.js";
 import { ActivityPolicyService } from "../application/training/ActivityPolicyService.js";
+import { ModuleComposerService } from "../application/training/ModuleComposerService.js";
 import { TrainingRewardService } from "../application/training/TrainingRewardService.js";
 import { WalletService } from "../application/wallet/WalletService.js";
 import { TrainingSessionService } from "../application/training/TrainingSessionService.js";
@@ -36,6 +39,8 @@ const walletRepository = new PgWalletRepository(pool);
 const trainingSessionRepository = new PgTrainingSessionRepository(pool);
 const trainingRewardRepository = new PgTrainingRewardRepository(pool);
 const rewardedTrainingSessionRepository = new PgRewardedTrainingSessionRepository(pool, trainingRewardRepository);
+const submoduleLibraryRepository = new PgSubmoduleLibraryRepository(pool);
+const moduleComposerRepository = new PgModuleComposerRepository(pool, submoduleLibraryRepository);
 
 // MinIO is optional during local development. Profile text fields remain usable
 // without it; avatar-upload operations return the service's 503 response.
@@ -53,6 +58,10 @@ export const updateAccountPreferences = new UpdateAccountPreferences(accountRepo
 export const activityPolicy = new ActivityPolicyService();
 export const trainingContent = new TrainingContentService(trainingContentRepository, activityPolicy);
 export const trainingRewards = new TrainingRewardService(trainingRewardRepository);
+export const moduleComposer = new ModuleComposerService(
+  submoduleLibraryRepository,
+  moduleComposerRepository,
+);
 export const wallet = new WalletService(walletRepository);
 export const trainingSessions = new TrainingSessionService(trainingSessionRepository);
 export const hierarchicalTrainingSessions = new HierarchicalTrainingSessionService(

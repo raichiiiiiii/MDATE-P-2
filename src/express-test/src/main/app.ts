@@ -16,6 +16,8 @@ import { walletRoutes } from "./http/routes/walletRoutes.js";
 import { trainingSessionRoutes } from "./http/routes/trainingSessionRoutes.js";
 import { trainingRewardRoutes } from "./http/routes/trainingRewardRoutes.js";
 import { rewardedTrainingSessionRoutes } from "./http/routes/rewardedTrainingSessionRoutes.js";
+import { submoduleLibraryRoutes } from "./http/routes/submoduleLibraryRoutes.js";
+import { moduleComposerRoutes } from "./http/routes/moduleComposerRoutes.js";
 
 export function createApp() {
   const app = express();
@@ -42,6 +44,8 @@ export function createApp() {
   app.use("/api/v1", trainingSessionRoutes);
   app.use("/api/v1", trainingRewardRoutes);
   app.use("/api/v1", rewardedTrainingSessionRoutes);
+  app.use("/api/v1", submoduleLibraryRoutes);
+  app.use("/api/v1", moduleComposerRoutes);
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;

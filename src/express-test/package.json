@@ -25,8 +25,8 @@
     "test:origin": "tsx --test src/main/http/middleware/requireAllowedOrigin.test.ts",
     "test:speech": "tsx --test src/main/http/controllers/speechAssessment.test.ts",
     "test:wallet": "tsx --test src/domain/wallet/Wallet.test.ts",
-    "test:training": "tsx --test src/application/training/ActivityPolicyService.test.ts",
-    "test": "tsx --test src/main/http/middleware/requireAllowedOrigin.test.ts src/main/http/controllers/speechAssessment.test.ts src/domain/wallet/Wallet.test.ts src/application/training/ActivityPolicyService.test.ts"
+    "test:training": "tsx --test src/application/training/ActivityPolicyService.test.ts src/application/training/ModuleComposerService.test.ts",
+    "test": "tsx --test src/main/http/middleware/requireAllowedOrigin.test.ts src/main/http/controllers/speechAssessment.test.ts src/domain/wallet/Wallet.test.ts src/application/training/ActivityPolicyService.test.ts src/application/training/ModuleComposerService.test.ts"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",

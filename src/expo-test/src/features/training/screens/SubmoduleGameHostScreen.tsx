@@ -7,14 +7,43 @@ import { usePatientPreferences } from "../../../shared/theme/PatientPreferencesC
 import { Text } from "../../../shared/ui/native";
 import TrainingStateCard from "../components/TrainingStateCard";
 import UnsupportedActivity from "../components/UnsupportedActivity";
+import { getDraftPreviewTree } from "../composer/composerApi";
 import { getQSet, localize, type QSetDetails } from "../trainingApi";
 import { getSubmoduleRewardTree, toRewardedQuestions, type SubmoduleRewardResponse } from "../hierarchicalTrainingApi";
 import { findGameMode } from "../core/gameRegistry";
 import { useGameSessionRunner } from "../core/useGameSessionRunner";
 import { useWallet } from "../../wallet/hooks/useWallet";
 
-export default function SubmoduleGameHostScreen() {
-  const { submoduleId } = useLocalSearchParams<{ submoduleId: string }>();
+export type SubmoduleHostSource = "published" | "preview";
+
+export type SubmoduleGameHostScreenProps = {
+  source?: SubmoduleHostSource;
+  moduleId?: string;
+  versionId?: string;
+  submoduleId?: string;
+};
+
+export function resolveSubmoduleHostSource(
+  propSource: SubmoduleHostSource | undefined,
+  paramSource: string | undefined,
+): SubmoduleHostSource {
+  if (propSource === "preview" || (!propSource && paramSource === "preview")) {
+    return "preview";
+  }
+  return "published";
+}
+
+export default function SubmoduleGameHostScreen(props: SubmoduleGameHostScreenProps = {}) {
+  const params = useLocalSearchParams<{
+    submoduleId: string;
+    source?: string;
+    moduleId?: string;
+    versionId?: string;
+  }>();
+  const submoduleId = props.submoduleId ?? params.submoduleId;
+  const activeSource = resolveSubmoduleHostSource(props.source, params.source);
+  const previewModuleId = props.moduleId ?? params.moduleId;
+  const previewVersionId = props.versionId ?? params.versionId;
   const { apiRequest, getAuthHeaders } = useAuth();
   const { language } = usePatientPreferences();
   const [content, setContent] = useState<SubmoduleRewardResponse | null>(null);
@@ -27,16 +56,55 @@ export default function SubmoduleGameHostScreen() {
     setLoading(true);
     setError(null);
     try {
-      const rewardTree = await getSubmoduleRewardTree(apiRequest, submoduleId);
-      const details = await Promise.all(rewardTree.submodule.qSets.map((set) => getQSet(set.id, getAuthHeaders)));
-      setContent(rewardTree);
-      setQSetDetails(details);
+      if (activeSource === "preview" && previewModuleId && previewVersionId) {
+        const preview = await getDraftPreviewTree(apiRequest, previewModuleId, previewVersionId, submoduleId);
+        if (!preview.submodule) {
+          throw new Error("The preview submodule was not found in this draft.");
+        }
+        const sub = preview.submodule;
+        const syntheticQSets: QSetDetails[] = sub.qSets.map((set) => ({
+          id: set.id,
+          submoduleId: sub.id,
+          title: set.title,
+          difficultyIndex: set.difficulty,
+          position: set.position,
+          rewardPoolPoints: preview.module.rewardCoins,
+          submodule: {
+            id: sub.id,
+            slug: sub.slug,
+            exerciseType: sub.exerciseType,
+            name: sub.name,
+            instructions: sub.instructions,
+            iconName: sub.iconName,
+          },
+          questions: set.questions.map((q) => {
+            const qMeta = preview.previewQuestionsById[q.id];
+            return {
+              id: q.id,
+              position: q.position,
+              content: qMeta?.content ?? {},
+              media: [],
+            };
+          }),
+        }));
+        setContent({
+          module: preview.module,
+          submodule: sub,
+          moduleQuestionCount: preview.moduleQuestionCount,
+        });
+        setQSetDetails(syntheticQSets);
+      } else {
+        const rewardTree = await getSubmoduleRewardTree(apiRequest, submoduleId);
+        const details = await Promise.all(rewardTree.submodule.qSets.map((set) => getQSet(set.id, getAuthHeaders)));
+        setContent(rewardTree);
+        setQSetDetails(details);
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "The activity could not be loaded.");
     } finally {
       setLoading(false);
     }
-  }, [apiRequest, getAuthHeaders, submoduleId]);
+  }, [activeSource, apiRequest, getAuthHeaders, previewModuleId, previewVersionId, submoduleId]);
 
   useEffect(() => { void load(); }, [load]);
 

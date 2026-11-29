@@ -10,6 +10,9 @@ export default function AppLayout() {
       <Stack.Screen name="modules/[moduleId]" />
       <Stack.Screen name="submodules/[submoduleId]" />
       <Stack.Screen name="q-sets/[qSetId]" />
+      <Stack.Screen name="composer/index" />
+      <Stack.Screen name="composer/[moduleId]/[versionId]" />
+      <Stack.Screen name="composer/[moduleId]/[versionId]/review" />
     </Stack>
   );
 }

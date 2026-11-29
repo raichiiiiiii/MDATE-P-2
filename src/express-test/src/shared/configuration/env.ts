@@ -28,6 +28,7 @@ const envSchema = z.object({
   SMTP_USER: optionalSecret,
   SMTP_PASSWORD: optionalSecret,
   MAIL_FROM: optionalSecret,
+  ENABLE_MODULE_COMPOSER: z.string().optional().transform((value) => value === "true"),
 });
 
 export const env = envSchema.parse(process.env);
