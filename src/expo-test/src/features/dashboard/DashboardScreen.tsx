@@ -10,7 +10,9 @@ import DashboardActionGrid from "./components/DashboardActionGrid";
 import DashboardHeader from "./components/DashboardHeader";
 import DashboardMetricsRow from "./components/DashboardMetricsRow";
 import DashboardCarouselPlaceholder from "./components/DashboardCarouselPlaceholder";
+import { isModuleComposerEnabled } from "../training/core/featureFlags";
 import {
+  MODULE_COMPOSER_ACTION,
   PRIMARY_DASHBOARD_ACTION,
   SECONDARY_DASHBOARD_ACTIONS,
   type DashboardRoute,
@@ -34,6 +36,9 @@ export default function DashboardScreen() {
   const displayName = user?.displayName?.trim() || "MDATE User";
   const secondaryLabel = user?.email?.trim() || "@mdate_user";
   const handleActionPress = (href: DashboardRoute) => { router.push(href); };
+  const dashboardActions = isModuleComposerEnabled()
+    ? [...SECONDARY_DASHBOARD_ACTIONS, MODULE_COMPOSER_ACTION]
+    : SECONDARY_DASHBOARD_ACTIONS;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -61,7 +66,7 @@ export default function DashboardScreen() {
           <DashboardCarouselPlaceholder />
           <DashboardMetricsRow coinBalance={wallet?.balance ?? null} />
           <Text style={styles.sectionSubtitle}>Quick Navigation</Text>
-          <DashboardActionGrid actions={SECONDARY_DASHBOARD_ACTIONS} onActionPress={handleActionPress} />
+          <DashboardActionGrid actions={dashboardActions} onActionPress={handleActionPress} />
         </View>
       </ScrollView>
     </SafeAreaView>

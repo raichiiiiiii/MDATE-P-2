@@ -10,6 +10,7 @@ export default function Layout() {
       <Stack.Screen name="setting" />
       <Stack.Screen name="profile" />
       <Stack.Screen name="security" />
+      <Stack.Screen name="compose" />
     </Stack>
   );
 }

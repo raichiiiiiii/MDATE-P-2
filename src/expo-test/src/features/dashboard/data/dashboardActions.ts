@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { Ionicons } from "@expo/vector-icons";
 
-export type DashboardRoute = "/dashboard" | "/modules" | "/progress" | "/setting";
+export type DashboardRoute = "/dashboard" | "/modules" | "/progress" | "/setting" | "/composer";
 export type DashboardIconName = ComponentProps<typeof Ionicons>["name"];
 
 export type DashboardAction = {
@@ -33,6 +33,21 @@ export const SECONDARY_DASHBOARD_ACTIONS: readonly DashboardAction[] = [
   { id: "settings", title: "Settings", icon: "settings-outline", href: "/setting", destinationLabel: "Settings" },
   { id: "accessibility", title: "Accessibility", icon: "eye-outline", href: "/setting", destinationLabel: "Settings" },
   { id: "voice-preferences", title: "Voice", icon: "volume-high-outline", href: "/setting", destinationLabel: "Settings" },
+  {
+    id: "module-composer",
+    title: "Module Composer",
+    icon: "construct-outline",
+    href: "/composer",
+    destinationLabel: "Composer",
+  }
 ];
+
+export const MODULE_COMPOSER_ACTION: DashboardAction = {
+  id: "module-composer",
+  title: "Module Composer",
+  icon: "construct-outline",
+  href: "/composer",
+  destinationLabel: "Composer",
+};
 
 export const DASHBOARD_ACTIONS = SECONDARY_DASHBOARD_ACTIONS;
