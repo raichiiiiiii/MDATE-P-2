@@ -13,9 +13,9 @@ import LoadingProgress from "./components/LoadingProgress";
 import SplashIcon from "./components/SplashIcon";
 
 const TIPS = [
-  "Take your time. You can move at your own pace.",
-  "Short, regular practice can help build confidence.",
-  "You can ask your therapist for help whenever you need it.",
+  "TEMP: Tip 1.",
+  "TEMP: Tip 2.",
+  "TEMP: Tip 3.",
 ];
 
 export default function SplashScreen() {
@@ -47,13 +47,13 @@ export default function SplashScreen() {
 
         <Text style={styles.brand}>MDATE</Text>
         <Text style={styles.subtitle}>
-          Mobile Digital Aphasia Therapy Environment
+          Multilingual Digital Aphasia Therapy Environment
         </Text>
 
         {hasError ? (
           <View style={styles.errorArea}>
             <Text accessibilityRole="header" style={styles.errorTitle}>
-              We couldn't finish loading
+              We couldnt finish loading
             </Text>
             <Text style={styles.errorMessage} accessibilityRole="alert">
               {errorMessage ?? "Check your connection and try again."}
@@ -82,7 +82,6 @@ export default function SplashScreen() {
         )}
       </View>
 
-      <Text style={styles.footer}>One step at a time.</Text>
     </View>
   );
 }

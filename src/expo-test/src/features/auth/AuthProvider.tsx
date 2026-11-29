@@ -27,7 +27,7 @@ type SessionPayload = {
 type AuthContextValue = {
   user: MdateAccount | null;
   account: MdateAccount | null;
-  accessToken: string | null;
+  accessToken: string | null; // note if set to 0; when running without nginx upstream, still give null value err
   phase: AuthPhase;
   errorMessage: string | null;
   loadingProgress: number;

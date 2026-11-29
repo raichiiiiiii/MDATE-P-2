@@ -27,7 +27,7 @@ function getAuthenticationErrorMessage(error: unknown, mode: AuthMode): string {
         status: error.status,
         code: error.code,
       });
-      return "MDATE is temporarily unavailable. Please try again later.";
+      return "Service is temporarily unavailable. Please try again later.";
     }
     return error.message;
   }
@@ -107,14 +107,14 @@ export default function AuthEntryScreen({ initialMode = "sign-in" }: Props) {
             <View style={styles.mark}><Text style={styles.markText}>M</Text></View>
             <View>
               <Text style={styles.brand}>MDATE</Text>
-              <Text style={styles.tagline}>Multilingual Digital Aphasia Therapy Environment</Text>
+              <Text style={styles.tagline}>Multilingual Digital Aphasia Therapy Exercise</Text>
             </View>
           </View>
           <Text accessibilityRole="header" style={styles.heading}>
             {mode === "sign-in" ? "Welcome back" : "Create your account"}
           </Text>
           <Text style={styles.intro}>
-            {mode === "sign-in" ? "Sign in to continue your therapy journey." : "Create an account to get started with MDATE."}
+            {mode === "sign-in" ? "Sign in to the service." : "Create an account to get started."}
           </Text>
           <View style={styles.card}>
             <Text style={styles.cardTitle}>{mode === "sign-in" ? "Your account" : "New account details"}</Text>

@@ -44,7 +44,7 @@ export default function DashboardScreen() {
           avatarUrl={user?.avatarUrl}
           onProfilePress={() => router.push("/profile")}
         />
-        <Pressable
+        {/* <Pressable
           accessibilityRole="button"
           accessibilityLabel={PRIMARY_DASHBOARD_ACTION.title}
           accessibilityHint="Begins therapy training modules"
@@ -56,7 +56,7 @@ export default function DashboardScreen() {
           </View>
           <Text style={styles.primaryButtonText}>{PRIMARY_DASHBOARD_ACTION.title}</Text>
           <Ionicons name="arrow-forward" size={24} color="#FFFFFF" />
-        </Pressable>
+        </Pressable> */}
         <View style={styles.outerCard}>
           <DashboardCarouselPlaceholder />
           <DashboardMetricsRow coinBalance={wallet?.balance ?? null} />
