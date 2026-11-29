@@ -1,5 +1,10 @@
 import type { ApiHeadersFactory } from "../auth/accountApi";
 import { getApiBaseUrl } from "../auth/apiClient";
+import {
+  activityDescriptorFromLegacySubmodule,
+  parseActivityDescriptorList,
+  type ActivityDescriptor,
+} from "./activityDescriptor";
 
 export type Language = "ms" | "en";
 export type LocalizedText = Record<string, string>;
@@ -25,7 +30,10 @@ export type SubmoduleSummary = {
   position: number;
   qSetCount: number;
 };
-export type ModuleDetails = ModuleSummary & { submodules: SubmoduleSummary[] };
+export type ModuleDetails = ModuleSummary & {
+  submodules: SubmoduleSummary[];
+  activities?: ActivityDescriptor[];
+};
 export type QSetSummary = {
   id: string;
   submoduleId: string;
@@ -106,7 +114,23 @@ export function localizeList(value: unknown, language: Language): string[] {
 }
 
 export const listModules = (headers: ApiHeadersFactory) => get<ModuleSummary[]>("/api/v1/modules", headers);
-export const getModule = (id: string, headers: ApiHeadersFactory) => get<ModuleDetails>(`/api/v1/modules/${encodeURIComponent(id)}`, headers);
+
+export async function getModule(id: string, headers: ApiHeadersFactory): Promise<ModuleDetails> {
+  const result = await get<ModuleDetails>(`/api/v1/modules/${encodeURIComponent(id)}`, headers);
+  const activities = Array.isArray(result.activities)
+    ? parseActivityDescriptorList(result.activities)
+    : result.submodules.map((item) => activityDescriptorFromLegacySubmodule(item));
+  return { ...result, activities };
+}
+
+export async function getModuleActivities(
+  moduleId: string,
+  headers: ApiHeadersFactory,
+): Promise<ActivityDescriptor[]> {
+  const raw = await get<unknown>(`/api/v1/modules/${encodeURIComponent(moduleId)}/activities`, headers);
+  return parseActivityDescriptorList(raw);
+}
+
 export const getSubmoduleQSets = (id: string, headers: ApiHeadersFactory) => get<SubmoduleQSets>(`/api/v1/submodules/${encodeURIComponent(id)}/q-sets`, headers);
 
 export async function getQSet(id: string, headers: ApiHeadersFactory): Promise<QSetDetails> {

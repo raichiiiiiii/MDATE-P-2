@@ -21,6 +21,7 @@ import { PgRewardedTrainingSessionRepository } from "../infrastructure/persisten
 import { MinioObjectStorage } from "../infrastructure/storage/minio/MinioObjectStorage.js";
 import { pool } from "../infrastructure/persistence/postgres/pgPool.js";
 import { TrainingContentService } from "../application/training/TrainingContentService.js";
+import { ActivityPolicyService } from "../application/training/ActivityPolicyService.js";
 import { TrainingRewardService } from "../application/training/TrainingRewardService.js";
 import { WalletService } from "../application/wallet/WalletService.js";
 import { TrainingSessionService } from "../application/training/TrainingSessionService.js";
@@ -49,7 +50,8 @@ const emailChangeMailer = new SmtpEmailChangeMailer();
 export const getCurrentAccount = new GetCurrentAccount(accountRepository);
 export const completeAccountSetup = new CompleteAccountSetup(accountRepository);
 export const updateAccountPreferences = new UpdateAccountPreferences(accountRepository);
-export const trainingContent = new TrainingContentService(trainingContentRepository);
+export const activityPolicy = new ActivityPolicyService();
+export const trainingContent = new TrainingContentService(trainingContentRepository, activityPolicy);
 export const trainingRewards = new TrainingRewardService(trainingRewardRepository);
 export const wallet = new WalletService(walletRepository);
 export const trainingSessions = new TrainingSessionService(trainingSessionRepository);

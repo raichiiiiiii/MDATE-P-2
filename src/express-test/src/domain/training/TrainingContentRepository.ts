@@ -1,3 +1,6 @@
+import type { ActivityDescriptor } from "./ActivityDescriptor.js";
+import type { GameModeId } from "./TrainingGameMode.js";
+
 export type LocalizedText = Record<string, string>;
 export type JsonObject = Record<string, unknown>;
 
@@ -16,6 +19,7 @@ export interface SubmoduleSummary {
   id: string;
   slug: string;
   exerciseType: "try_to_guess" | "tell_me_more" | "find_the_pair";
+  gameMode?: GameModeId;
   name: LocalizedText;
   instructions: LocalizedText;
   iconName: string;
@@ -25,6 +29,7 @@ export interface SubmoduleSummary {
 
 export interface PublishedModuleDetails extends PublishedModuleSummary {
   submodules: SubmoduleSummary[];
+  activities?: ActivityDescriptor[];
 }
 
 export interface QSetSummary {

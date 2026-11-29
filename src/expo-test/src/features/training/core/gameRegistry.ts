@@ -21,9 +21,14 @@ export function registerGameMode(registration: GameModeRegistration<any, any>): 
   REGISTRY.set(registration.modeId, registration);
 }
 
+/** Look up a game mode registration, returning null for unknown mode IDs. */
+export function findGameMode(modeId: string): GameModeRegistration<any, any> | null {
+  return REGISTRY.get(modeId as GameModeRegistration["modeId"]) ?? null;
+}
+
 /** Unknown persisted values fail safely to the standard question engine. */
 export function resolveGameMode(modeId: string): GameModeRegistration<any, any> {
-  return REGISTRY.get(modeId as GameModeRegistration["modeId"]) ?? REGISTRY.get("standard_qset")!;
+  return findGameMode(modeId) ?? REGISTRY.get("standard_qset")!;
 }
 
 export function listGameModes(): GameModeRegistration<any, any>[] {

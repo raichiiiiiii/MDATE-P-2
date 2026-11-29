@@ -6,9 +6,10 @@ import { useAuth } from "../../auth/AuthProvider";
 import { usePatientPreferences } from "../../../shared/theme/PatientPreferencesContext";
 import { Text } from "../../../shared/ui/native";
 import TrainingStateCard from "../components/TrainingStateCard";
+import UnsupportedActivity from "../components/UnsupportedActivity";
 import { getQSet, localize, type QSetDetails } from "../trainingApi";
 import { getSubmoduleRewardTree, toRewardedQuestions, type SubmoduleRewardResponse } from "../hierarchicalTrainingApi";
-import { resolveGameMode } from "../core/gameRegistry";
+import { findGameMode } from "../core/gameRegistry";
 import { useGameSessionRunner } from "../core/useGameSessionRunner";
 import { useWallet } from "../../wallet/hooks/useWallet";
 
@@ -55,7 +56,42 @@ type ActiveGameRunnerProps = {
 function ActiveGameRunner({ content, qSetDetails, apiRequest, language }: ActiveGameRunnerProps) {
   const router = useRouter();
   const { submodule, module } = content;
-  const mode = useMemo(() => resolveGameMode(submodule.gameMode), [submodule.gameMode]);
+  const mode = useMemo(() => findGameMode(submodule.gameMode), [submodule.gameMode]);
+  if (!mode) {
+    return (
+      <View style={styles.state}>
+        <UnsupportedActivity type={submodule.gameMode} />
+      </View>
+    );
+  }
+  return (
+    <RegisteredGameRunner
+      module={module}
+      submodule={submodule}
+      mode={mode}
+      qSetDetails={qSetDetails}
+      apiRequest={apiRequest}
+      language={language}
+    />
+  );
+}
+
+function RegisteredGameRunner({
+  module,
+  submodule,
+  mode,
+  qSetDetails,
+  apiRequest,
+  language,
+}: {
+  module: SubmoduleRewardResponse["module"];
+  submodule: SubmoduleRewardResponse["submodule"];
+  mode: NonNullable<ReturnType<typeof findGameMode>>;
+  qSetDetails: QSetDetails[];
+  apiRequest: ReturnType<typeof useAuth>["apiRequest"];
+  language: "ms" | "en";
+}) {
+  const router = useRouter();
   const engineQuestions = useMemo(() => toRewardedQuestions(submodule, qSetDetails, language), [language, qSetDetails, submodule]);
   const { refreshWallet } = useWallet(apiRequest);
   const runner = useGameSessionRunner(mode.engine, submodule.id, engineQuestions, apiRequest, refreshWallet);

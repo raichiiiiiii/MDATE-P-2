@@ -1,4 +1,5 @@
 import type { Pool, QueryResultRow } from "pg";
+import type { GameModeId } from "../../../domain/training/TrainingGameMode.js";
 import type {
   JsonObject,
   LocalizedText,
@@ -28,6 +29,7 @@ type SubmoduleRow = QueryResultRow & {
   id: string;
   slug: string;
   exerciseType: SubmoduleSummary["exerciseType"];
+  gameMode: GameModeId;
   name: LocalizedText;
   instructions: LocalizedText;
   iconName: string;
@@ -143,6 +145,7 @@ export class PgTrainingContentRepository implements TrainingContentRepository {
          s.id,
          s.slug,
          s.exercise_type AS "exerciseType",
+         s.game_mode AS "gameMode",
          s.name,
          s.instructions,
          s.icon_name AS "iconName",
@@ -151,7 +154,7 @@ export class PgTrainingContentRepository implements TrainingContentRepository {
        FROM submodules s
        LEFT JOIN q_sets qs ON qs.submodule_id = s.id
        WHERE s.module_version_id = $1
-       GROUP BY s.id, s.slug, s.exercise_type, s.name,
+       GROUP BY s.id, s.slug, s.exercise_type, s.game_mode, s.name,
                 s.instructions, s.icon_name, s.position
        ORDER BY s.position`,
       [module.versionId],
